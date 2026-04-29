@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MeetingBouncer Calendar</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Calendar navigation">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">MB</div>
+          <div>
+            <p class="eyebrow">Calendar</p>
+            <h1>MeetingBouncer</h1>
+          </div>
+        </div>
+
+        <button class="primary-button full-width" id="new-meeting-button" type="button">Create meeting</button>
+
+        <section class="mini-month" aria-label="April 2026">
+          <div class="mini-month-header">
+            <strong>April 2026</strong>
+            <span>Week 18</span>
+          </div>
+          <div class="mini-grid" aria-hidden="true">
+            <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+            <button type="button">27</button><button type="button">28</button><button class="today" type="button">29</button>
+            <button type="button">30</button><button type="button">1</button><button type="button">2</button><button type="button">3</button>
+          </div>
+        </section>
+
+        <nav class="calendar-list" aria-label="Calendar list">
+          <label><input type="checkbox" checked /> Work calendar</label>
+          <label><input type="checkbox" checked /> Product team</label>
+          <label><input type="checkbox" /> Focus blocks</label>
+        </nav>
+      </aside>
+
+      <main class="main">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Week View</p>
+            <h2>Apr 27 - May 3, 2026</h2>
+          </div>
+          <div class="toolbar" aria-label="Calendar controls">
+            <button class="ghost-button" type="button">Today</button>
+            <button class="icon-button" type="button" aria-label="Previous week">&lt;</button>
+            <button class="icon-button" type="button" aria-label="Next week">&gt;</button>
+            <div class="segmented-control" aria-label="View mode">
+              <button type="button">Day</button>
+              <button class="active" type="button">Week</button>
+              <button type="button">Month</button>
+            </div>
+          </div>
+        </header>
+
+        <section class="calendar-board" aria-label="Weekly calendar">
+          <div class="calendar-head">
+            <div class="time-gutter"></div>
+            <div class="day-head"><span>Mon</span><strong>27</strong></div>
+            <div class="day-head"><span>Tue</span><strong>28</strong></div>
+            <div class="day-head today"><span>Wed</span><strong>29</strong></div>
+            <div class="day-head"><span>Thu</span><strong>30</strong></div>
+            <div class="day-head"><span>Fri</span><strong>1</strong></div>
+          </div>
+          <div class="calendar-grid" id="calendar-grid"></div>
+        </section>
+      </main>
+    </div>
+
+    <div class="modal-backdrop hidden" id="meeting-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <form class="meeting-modal" id="meeting-form">
+        <header class="modal-header">
+          <div>
+            <p class="eyebrow">New Event</p>
+            <h2 id="modal-title">Schedule meeting</h2>
+          </div>
+          <button class="icon-button" id="close-modal-button" type="button" aria-label="Close">x</button>
+        </header>
+
+        <div class="modal-layout">
+          <section class="form-panel">
+            <section class="glen-card" aria-label="Glen meeting analyser">
+              <label class="toggle-row glen-toggle">
+                <span>
+                  Glen, Meeting Analyser
+                  <small>Optional AI assistant for deciding whether this meeting is needed</small>
+                </span>
+                <input id="glen-toggle" type="checkbox" />
+              </label>
+
+              <div class="glen-workspace hidden" id="glen-workspace">
+                <label>
+                  Meeting objective
+                  <textarea
+                    id="glen-objective"
+                    rows="3"
+                    placeholder="What do you need to decide, discuss, or communicate?"
+                  ></textarea>
+                </label>
+                <div class="glen-actions">
+                  <button class="primary-button" id="glen-analyze-button" type="button">Ask Glen</button>
+                  <button class="ghost-button" id="glen-clear-button" type="button">Clear</button>
+                </div>
+                <div class="glen-result hidden" id="glen-result" aria-live="polite"></div>
+              </div>
+            </section>
+
+            <label>
+              Title
+              <input id="meeting-title" type="text" placeholder="Product review" required />
+            </label>
+
+            <label>
+              Invitees
+              <input id="meeting-invitees" type="text" placeholder="Maya, Jon, Priya" required />
+            </label>
+
+            <div class="date-row">
+              <label>
+                Date
+                <select id="meeting-day">
+                  <option value="2">Wed, Apr 29</option>
+                  <option value="3">Thu, Apr 30</option>
+                  <option value="4">Fri, May 1</option>
+                </select>
+              </label>
+              <label>
+                Start
+                <select id="meeting-start"></select>
+              </label>
+              <label>
+                Duration
+                <select id="meeting-duration">
+                  <option value="30">30 min</option>
+                  <option value="45">45 min</option>
+                  <option value="60">60 min</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="toggle-row">
+              <span>
+                Teams meeting
+                <small>Generate online meeting details</small>
+              </span>
+              <input id="teams-toggle" type="checkbox" checked />
+            </label>
+
+            <label>
+              Location
+              <input id="meeting-location" type="text" placeholder="Microsoft Teams meeting" />
+            </label>
+
+            <label>
+              Meeting description
+              <textarea id="meeting-description" rows="5" placeholder="Purpose, decision needed, links, prep"></textarea>
+            </label>
+          </section>
+
+          <aside class="availability-panel" aria-live="polite">
+            <div class="availability-header">
+              <div>
+                <p class="eyebrow">Scheduling Assistant</p>
+                <h3>Availability</h3>
+              </div>
+              <span class="status-pill" id="availability-status">Checking</span>
+            </div>
+            <div id="availability-list" class="availability-list"></div>
+            <div class="suggested-times">
+              <h4>Suggested times</h4>
+              <div id="suggested-times"></div>
+            </div>
+          </aside>
+        </div>
+
+        <footer class="modal-actions">
+          <button class="ghost-button" id="cancel-modal-button" type="button">Cancel</button>
+          <button class="primary-button" type="submit">Send invite</button>
+        </footer>
+      </form>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
